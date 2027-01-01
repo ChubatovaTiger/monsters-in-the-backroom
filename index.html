@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#17150f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Monsters" />
+    <title>Monsters in the backroom</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p>MONSTERS IN THE</p>
+        <h1>BACKROOM</h1>
+      </header>
+
+      <section class="scoreboard" aria-label="Результаты">
+        <span>Счёт <b id="score">0</b></span>
+        <span>Рекорд <b id="best">0</b></span>
+        <span>Время <b id="time">10</b></span>
+      </section>
+
+      <section id="arena" class="arena" aria-label="Игровое поле">
+        <button id="target" class="target" type="button" aria-label="Поймать монстра">●</button>
+        <div id="message" class="message">
+          <p>Поймай как можно больше монстров за 10 секунд.</p>
+          <button id="start" type="button">Начать</button>
+        </div>
+      </section>
+
+      <p class="hint">На iPhone: Safari → Поделиться → На экран «Домой»</p>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

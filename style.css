@@ -1,0 +1,93 @@
+:root {
+  color-scheme: dark;
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  background: #17150f;
+  color: #fff8cc;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-height: 100svh;
+  margin: 0;
+  padding: max(24px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+  background:
+    linear-gradient(rgba(0,0,0,.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,.1) 1px, transparent 1px),
+    #c5aa45;
+  background-size: 32px 32px;
+}
+
+main { width: min(100%, 520px); margin: auto; }
+
+header { text-align: center; margin-bottom: 18px; }
+header p { margin: 0; font-size: 12px; letter-spacing: .45em; }
+h1 { margin: 2px 0 0; font-size: clamp(32px, 11vw, 56px); letter-spacing: -.06em; color: #17150f; }
+
+.scoreboard {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 2px solid #17150f;
+  border-radius: 14px;
+  background: #17150f;
+  font-size: 14px;
+}
+
+.scoreboard b { color: #f7d95f; font-size: 18px; }
+
+.arena {
+  position: relative;
+  height: min(58svh, 520px);
+  min-height: 360px;
+  overflow: hidden;
+  border: 3px solid #17150f;
+  border-radius: 20px;
+  background: #d7bf63;
+  box-shadow: 8px 8px 0 #17150f;
+  touch-action: manipulation;
+}
+
+.target {
+  position: absolute;
+  display: none;
+  width: 68px;
+  height: 68px;
+  border: 3px solid #17150f;
+  border-radius: 45% 55% 48% 52%;
+  background: #ff6b4a;
+  color: #17150f;
+  font-size: 36px;
+  box-shadow: 4px 5px 0 #17150f;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.target:active { transform: translate(3px, 3px); box-shadow: 1px 2px 0 #17150f; }
+
+.message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 32px;
+  text-align: center;
+  background: rgba(215, 191, 99, .94);
+  color: #17150f;
+}
+
+.message p { max-width: 290px; font-size: 20px; line-height: 1.35; }
+.message button {
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: #17150f;
+  color: #fff8cc;
+  font: inherit;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.hint { margin: 18px 4px 0; color: #17150f; text-align: center; font-size: 13px; font-weight: 650; }
