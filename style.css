@@ -90,4 +90,34 @@ h1 { margin: 2px 0 0; font-size: clamp(32px, 11vw, 56px); letter-spacing: -.06em
   font-size: 18px;
 }
 
+.save-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.save-panel button {
+  min-height: 48px;
+  padding: 8px;
+  border: 2px solid #17150f;
+  border-radius: 12px;
+  background: #fff1a8;
+  color: #17150f;
+  font: inherit;
+  font-weight: 800;
+}
+
+.save-panel button:active { transform: translateY(2px); }
+
+#save-status {
+  grid-column: 1 / -1;
+  min-height: 1.2em;
+  margin: 0;
+  color: #17150f;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .hint { margin: 18px 4px 0; color: #17150f; text-align: center; font-size: 13px; font-weight: 650; }

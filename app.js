@@ -5,6 +5,10 @@ const startButton = document.querySelector('#start');
 const scoreView = document.querySelector('#score');
 const bestView = document.querySelector('#best');
 const timeView = document.querySelector('#time');
+const exportButton = document.querySelector('#export-save');
+const importButton = document.querySelector('#import-save');
+const saveFileInput = document.querySelector('#save-file');
+const saveStatus = document.querySelector('#save-status');
 
 let score = 0;
 let timeLeft = 10;
@@ -30,7 +34,62 @@ async function getBest() {
 
 async function saveBest(value) {
   const db = await openStore();
-  db.transaction('scores', 'readwrite').objectStore('scores').put(value, 'best');
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('scores', 'readwrite');
+    transaction.objectStore('scores').put(value, 'best');
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error);
+  });
+}
+
+function makeSaveData() {
+  return {
+    version: 1,
+    game: 'monsters-in-the-backroom',
+    best: Number(bestView.textContent) || 0,
+    exportedAt: new Date().toISOString()
+  };
+}
+
+async function exportSave() {
+  const contents = JSON.stringify(makeSaveData(), null, 2);
+  const file = new File([contents], 'monsters-backroom-save.json', { type: 'application/json' });
+
+  try {
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ title: 'Monsters in the backroom — сохранение', files: [file] });
+      saveStatus.textContent = 'Сохранение передано.';
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    link.click();
+    URL.revokeObjectURL(url);
+    saveStatus.textContent = 'Файл сохранения скачан.';
+  } catch (error) {
+    if (error.name !== 'AbortError') saveStatus.textContent = 'Не удалось сохранить файл.';
+  }
+}
+
+async function importSave(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    const validBest = Number.isInteger(data.best) && data.best >= 0;
+    if (data.version !== 1 || data.game !== 'monsters-in-the-backroom' || !validBest) {
+      throw new Error('Invalid save');
+    }
+
+    await saveBest(data.best);
+    bestView.textContent = data.best;
+    saveStatus.textContent = `Сохранение загружено. Рекорд: ${data.best}`;
+  } catch {
+    saveStatus.textContent = 'Этот файл не похож на сохранение игры.';
+  } finally {
+    saveFileInput.value = '';
+  }
 }
 
 function moveTarget() {
@@ -77,6 +136,12 @@ target.addEventListener('pointerdown', () => {
 });
 
 startButton.addEventListener('click', start);
+exportButton.addEventListener('click', exportSave);
+importButton.addEventListener('click', () => saveFileInput.click());
+saveFileInput.addEventListener('change', () => {
+  const [file] = saveFileInput.files;
+  if (file) importSave(file);
+});
 
 getBest().then((best) => { bestView.textContent = best; });
 

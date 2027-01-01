@@ -33,6 +33,13 @@
         </div>
       </section>
 
+      <section class="save-panel" aria-label="Сохранение прогресса">
+        <button id="export-save" type="button">Сохранить в файл</button>
+        <button id="import-save" type="button">Загрузить сохранение</button>
+        <input id="save-file" type="file" accept="application/json,.json" hidden />
+        <p id="save-status" aria-live="polite"></p>
+      </section>
+
       <p class="hint">На iPhone: Safari → Поделиться → На экран «Домой»</p>
     </main>
     <script src="app.js"></script>

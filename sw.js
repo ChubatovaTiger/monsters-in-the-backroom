@@ -1,4 +1,4 @@
-const CACHE = 'backroom-v1';
+const CACHE = 'backroom-v2';
 const FILES = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
