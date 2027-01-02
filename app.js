@@ -1,46 +1,46 @@
 const characters = [
   {
-    id: 'michael', name: 'Michael Chan', rarity: 'Normal', colors: ['#6b3b27', '#1d1b20'],
+    id: 'michael', name: 'Michael Chan', rarity: 'Normal', colors: ['#8d4a2d', '#24191d'],
     attack: 'Vampirbiss', super: 'Fledermausflug', cooldown: 10, damage: 15,
     description: 'Ein dunkler Kämpfer. Besiegte Gegner rufen Fledermäuse herbei.'
   },
   {
-    id: 'boxi', name: 'Boxi Baum', rarity: 'Normal', colors: ['#4fbd57', '#257945'],
+    id: 'boxi', name: 'Boxi Baum', rarity: 'Normal', colors: ['#9bdd38', '#3f7e28'],
     attack: 'Boxhandschuh', super: 'Blätterregen', cooldown: 10, damage: 14,
     description: 'Ein lebendiger Baum mit fliegenden Boxhandschuhen.'
   },
   {
-    id: 'angst', name: 'Mr. Angst Hase', rarity: 'Normal', colors: ['#ffd93d', '#ef7937'],
+    id: 'angst', name: 'Mr. Angst Hase', rarity: 'Normal', colors: ['#ffd83d', '#e86c21'],
     attack: 'Angstschrei', super: 'Sicherheitssprung', cooldown: 30, damage: 13,
     description: 'Sein Schrei trifft Gegner. Seine Superattacke bringt ihn in Sicherheit.'
   },
   {
-    id: 'teufel', name: 'Teufelsball', rarity: 'Normal', colors: ['#f39b2f', '#72b84b'],
+    id: 'teufel', name: 'Teufelsball', rarity: 'Normal', colors: ['#ffb126', '#cb5a17'],
     attack: 'Feuerspucke', super: 'Teufelsball', cooldown: 10, damage: 16,
     description: 'Ein rundes Feuerwesen mit Hörnern und einer gefährlichen Superattacke.'
   },
   {
-    id: 'abriss', name: 'Abrissbirne', rarity: 'Episch', colors: ['#79c948', '#6743a8'],
+    id: 'abriss', name: 'Abrissbirne', rarity: 'Episch', colors: ['#ef3e48', '#8e1638'],
     attack: 'Kugelschwung', super: 'Abriss-Salto', cooldown: 15, damage: 18,
     description: 'Schwingt eine schwere Abrissbirne und verursacht großen Schaden.'
   },
   {
-    id: 'ghosty', name: 'Ghosty Peng', rarity: 'Episch', colors: ['#cf4b3b', '#64b65b'],
+    id: 'ghosty', name: 'Ghosty Peng', rarity: 'Episch', colors: ['#ef5746', '#8f1f45'],
     attack: 'Fackelwurf', super: 'Gegnerspur', cooldown: 20, damage: 17,
     description: 'Seine Fackel brennt drei Sekunden. Er kann Gegner aufspüren.'
   },
   {
-    id: 'pommes', name: 'Mr. Pommes', rarity: 'Legendär', colors: ['#ffd63d', '#d83e32'],
+    id: 'pommes', name: 'Mr. Pommes', rarity: 'Legendär', colors: ['#ffe54e', '#e49b16'],
     attack: 'Explosiv-Pommes', super: '6×7-Fieber', cooldown: 40, damage: 20,
     description: 'Wirft explodierende Pommes. Seine Superattacke ist völlig verrückt.'
   },
   {
-    id: 'vampb', name: 'Vamp B', rarity: 'Legendär', colors: ['#f4db45', '#b62f39'],
+    id: 'vampb', name: 'Vamp B', rarity: 'Legendär', colors: ['#8fe12f', '#28733c'],
     attack: 'Fledermäuse', super: 'Zombie-Ruf', cooldown: 30, damage: 19,
     description: 'Ein Zombie-Vampir. Seine Superattacke ruft einen starken Zombie.'
   },
   {
-    id: 'hypno', name: 'Hypno', rarity: 'Legendär', colors: ['#3188ba', '#8cc94d'],
+    id: 'hypno', name: 'Hypno', rarity: 'Legendär', colors: ['#36a8e0', '#174e9a'],
     attack: 'Donut-Schock', super: 'Hypnotisieren', cooldown: 40, damage: 16,
     description: 'Kann einen Gegner zehn Sekunden lang kontrollieren.'
   }
@@ -62,9 +62,17 @@ let state = {
   best: 0,
   playerHealth: 100,
   enemyHealth: 100,
+  enemyMaxHealth: 100,
   busy: false,
-  shield: false,
-  enemyStunned: false,
+  dodge: false,
+  enemyStunned: 0,
+  burnTurns: 0,
+  burnDamage: 0,
+  enemyWeakTurns: 0,
+  exposedHits: 0,
+  zombieTurns: 0,
+  enemyCharged: false,
+  turn: 0,
   cooldownTimer: null,
   cooldownLeft: 0
 };
@@ -73,6 +81,7 @@ function defs(id, light, dark) {
   return `<defs>
     <radialGradient id="g-${id}" cx="32%" cy="24%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".2" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
     <linearGradient id="shine-${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".7"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="shadow-${id}" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity=".38"/></filter>
   </defs>`;
 }
 
@@ -87,15 +96,15 @@ function avatarSvg(character) {
   const commonStart = `<svg viewBox="0 0 120 120" role="img" aria-label="${character.name}">${d}`;
   const commonEnd = `<ellipse cx="60" cy="106" rx="34" ry="7" fill="#000" opacity=".22"/></svg>`;
   const bodies = {
-    michael: `<path d="M22 93 29 39 42 21 60 15 79 23 94 43 97 94 76 85 61 96 45 85z" fill="url(#g-michael)"/><path d="M27 50 5 35 19 67 5 85 35 75M93 50l22-15-14 32 14 18-30-10" fill="#242027"/><path d="M33 25 21 7 43 18M78 20 100 8 89 31" fill="#d85c34"/>${face()}<path d="M44 70q16 15 32 0" fill="#120e11"/><path d="m50 70 4 9 5-7m11-2-4 9-5-7" fill="#fff"/>`,
-    boxi: `<path d="M28 34 15 10M45 29 39 3M74 29 83 5M91 36l15-22" stroke="#5d9c46" stroke-width="8" stroke-linecap="round"/><circle cx="15" cy="9" r="9" fill="#f2d03f"/><circle cx="39" cy="5" r="8" fill="#f2d03f"/><circle cx="84" cy="7" r="8" fill="#f2d03f"/><circle cx="106" cy="14" r="9" fill="#f2d03f"/><path d="M21 84Q18 32 60 27q42 5 39 57-7 18-39 18T21 84" fill="url(#g-boxi)"/>${face()}<path d="M43 74q17 8 34 0" stroke="#4e225f" stroke-width="9" stroke-linecap="round"/>`,
-    angst: `<path d="M36 42 24 6Q15 0 18 18l7 39M84 42 96 6q9-6 6 12l-7 39" fill="#e84a45" stroke="#902c28" stroke-width="3"/><ellipse cx="60" cy="69" rx="38" ry="34" fill="url(#g-angst)"/>${face()}<ellipse cx="60" cy="75" rx="6" ry="4" fill="#d44534"/><path d="M43 88q17 8 34 0" stroke="#4b2a1d" stroke-width="4" fill="none"/>`,
-    teufel: `<path d="M34 30 18 5 44 20M84 26 104 7 92 39" fill="#e87437"/><path d="M17 76Q14 31 56 24q43-1 48 41 2 38-42 40Q22 107 17 76" fill="url(#g-teufel)"/>${face()}<path d="M45 72q15 9 31-1" stroke="#5a311e" stroke-width="5" fill="none"/><path d="M55 80q6 15 15 0" fill="#45a5c9"/><path d="M50 47 35 39M70 46l17-10" stroke="#4f3826" stroke-width="5" stroke-linecap="round"/>`,
-    abriss: `<path d="m60 10 8 17 17-11-2 20 21-1-12 17 20 8-20 8 12 17-21-1 2 20-17-11-8 17-8-17-17 11 2-20-21 1 12-17-20-8 20-8-12-17 21 1-2-20 17 11z" fill="url(#g-abriss)"/>${face()}<rect x="41" y="67" width="38" height="15" rx="7" fill="#7850a8"/><path d="M60 99v12" stroke="#41302c" stroke-width="4"/><circle cx="60" cy="116" r="10" fill="#33323b"/>`,
-    ghosty: `<path d="M25 67 5 50l18 37M95 66l20-16-18 37" fill="#62b857"/><ellipse cx="60" cy="62" rx="34" ry="43" fill="url(#g-ghosty)"/>${face()}<path d="M42 70 60 80 78 70 60 91z" fill="#22222b"/><path d="M44 100 30 114M76 100l14 14" stroke="#3b87c8" stroke-width="10" stroke-linecap="round"/>`,
-    pommes: `<path d="M28 28 21 2h12l7 27 2-29h13l5 29L67 2h12l-1 28L91 6l9 6-14 35z" fill="#e14336"/><path d="M22 39h76l-10 61H32z" fill="url(#g-pommes)"/>${face()}<path d="M43 75q17 12 34 0" stroke="#a9362e" stroke-width="5" fill="none"/><path d="M27 64 6 53M93 64l21-11" stroke="#3986c9" stroke-width="8" stroke-linecap="round"/>`,
-    vampb: `<path d="M18 90Q12 30 34 15L60 3l27 13q21 19 15 74l-19 18H36z" fill="#b93643"/><ellipse cx="60" cy="62" rx="31" ry="37" fill="url(#g-vampb)"/>${face(3)}<path d="M44 83q16 11 32 0" stroke="#4d2b22" stroke-width="5" fill="none"/><path d="M89 70q27 10 11 29" stroke="#4aa85f" stroke-width="8" fill="none" stroke-linecap="round"/>`,
-    hypno: `<path d="M31 34 18 7M46 28 43 2M77 29 85 4M91 38l17-24" stroke="#72b64b" stroke-width="8" stroke-linecap="round"/><circle cx="18" cy="7" r="8" fill="#f4d640"/><circle cx="43" cy="4" r="7" fill="#f4d640"/><circle cx="85" cy="6" r="7" fill="#f4d640"/><circle cx="108" cy="14" r="8" fill="#f4d640"/><ellipse cx="60" cy="67" rx="41" ry="38" fill="url(#g-hypno)"/>${face()}<path d="M42 78q18 12 36 0" stroke="#633986" stroke-width="8" fill="none" stroke-linecap="round"/>`
+    michael: `<g filter="url(#shadow-michael)"><path d="M25 100 29 47 20 38 38 40 43 25 32 10 52 21 62 13 70 22 91 10 82 32 96 43 89 101 73 91 61 102 46 91z" fill="#211c23"/><path d="M37 24q23-19 45 3l7 30q-5 24-29 24T31 57z" fill="url(#g-michael)" stroke="#3b2020" stroke-width="2"/><path d="M38 24 28 5 49 17M77 20 99 5 89 32" fill="#70331f"/><ellipse cx="48" cy="45" rx="8" ry="10" fill="#d7ec75"/><ellipse cx="74" cy="45" rx="8" ry="10" fill="#d7ec75"/><circle cx="49" cy="47" r="4"/><circle cx="73" cy="47" r="4"/><path d="M39 59q22 24 44 0-5 30-22 30T39 59" fill="#171014"/><path d="m44 64 6 13 6-12m22-1-6 13-6-12" fill="#fff"/><path d="M32 63 13 78M88 63l19 15" stroke="#6e3925" stroke-width="7" stroke-linecap="round"/><path d="M12 80 7 48M108 80l5-32" stroke="#5b351f" stroke-width="6" stroke-linecap="round"/><path d="M7 49 1 37l8 3 3-13 7 14 7-5-5 17zM113 49l-6-12-7 4 2-14-10 14-7-5 7 17z" fill="#ff782b"/><path d="M9 43 8 34l5 3 2-8 3 13M111 43l1-9-5 3-1-8-4 13" fill="#ffe34e"/></g>`,
+    boxi: `<g filter="url(#shadow-boxi)"><path d="M46 50 39 91 59 105 81 91 75 49" fill="#6b3b20"/><path d="M25 84 8 92M94 83l18 9" stroke="#744122" stroke-width="8" stroke-linecap="round"/><path d="M16 79Q1 75 2 91t19 10q11-8 1-20zM104 79q15-4 14 12t-19 10q-11-8-1-20z" fill="#e93535" stroke="#8d1724" stroke-width="3"/><path d="m59 9 10 9 13-5 4 14 15 4-5 14 10 11-13 9 3 15-15 2-8 13-14-7-13 7-8-13-15-2 3-15-13-9 10-11-5-14 15-4 4-14 13 5z" fill="url(#g-boxi)" stroke="#315d24" stroke-width="2"/><g fill="#d5f7ea" stroke="#24585c" stroke-width="2"><ellipse cx="45" cy="42" rx="8" ry="10"/><ellipse cx="70" cy="39" rx="8" ry="10"/><ellipse cx="42" cy="65" rx="8" ry="10"/><ellipse cx="72" cy="65" rx="8" ry="10"/></g><g fill="#138f94"><circle cx="46" cy="44" r="4"/><circle cx="69" cy="41" r="4"/><circle cx="43" cy="67" r="4"/><circle cx="71" cy="67" r="4"/></g><path d="M51 79q10 8 20-1" stroke="#4f2774" stroke-width="6" fill="none" stroke-linecap="round"/></g>`,
+    angst: `<g filter="url(#shadow-angst)"><path d="M38 35 24 4q-7-5-6 8l8 42M82 35 97 4q7-5 5 9l-8 42" fill="#d93a3d" stroke="#8d2330" stroke-width="3"/><path d="M31 95 18 109M88 95l13 14M30 63 7 73M90 63l23 10" stroke="#d93a3d" stroke-width="9" stroke-linecap="round"/><ellipse cx="60" cy="72" rx="31" ry="35" fill="#e87828"/><ellipse cx="60" cy="43" rx="33" ry="28" fill="url(#g-angst)" stroke="#d29b1f" stroke-width="2"/><ellipse cx="46" cy="40" rx="8" ry="10" fill="#eadbff"/><ellipse cx="74" cy="40" rx="8" ry="10" fill="#eadbff"/><circle cx="46" cy="42" r="4" fill="#6d2e83"/><circle cx="74" cy="42" r="4" fill="#6d2e83"/><path d="M53 51 60 46 67 51 60 60z" fill="#207fb3"/><path d="M45 64q15 9 30 0" stroke="#813226" stroke-width="4" fill="none"/><path d="M44 87q16 7 32 0" stroke="#c95820" stroke-width="3" fill="none"/></g>`,
+    teufel: `<g filter="url(#shadow-teufel)"><path d="M35 32 14 3 25 37M85 31l22-28-12 37" fill="#ef9e87" stroke="#b65359" stroke-width="3"/><path d="M18 12 28 25M93 25l10-13" stroke="#84405d" stroke-width="3"/><path d="m59 15 9 8 13-5 4 12 14 2-4 13 11 9-9 10 6 12-12 6 1 14-14 1-7 11-12-7-12 7-7-11-14-1 1-14-12-6 6-12-9-10 11-9-4-13 14-2 4-12 13 5z" fill="url(#g-teufel)" stroke="#a94c16" stroke-width="2"/><path d="m42 45 18-13 19 13 10 21-15 27H46L31 66z" fill="#91c949"/><path d="M31 64 13 76M88 64l20 12M39 90 23 12 21-12" stroke="#6a3d25" stroke-width="8" stroke-linecap="round"/><ellipse cx="43" cy="56" rx="10" ry="12" fill="#f5ebc3" stroke="#4c2b21" stroke-width="5"/><ellipse cx="76" cy="56" rx="10" ry="12" fill="#f5ebc3" stroke="#4c2b21" stroke-width="5"/><circle cx="43" cy="57" r="4"/><circle cx="76" cy="57" r="4"/><path d="M40 72 49 65l10 7 10-7 10 7-10 14-10-7-10 7z" fill="#153d2d"/><path d="m47 70 4 8 5-8m8 0 4 8 5-8" fill="#fff"/></g>`,
+    abriss: `<g filter="url(#shadow-abriss)"><path d="M36 72 23 82M83 70l13 10" stroke="#6f3a24" stroke-width="8" stroke-linecap="round"/><path d="M22 36Q31 13 59 12t39 24l-8 42H30z" fill="url(#g-abriss)" stroke="#761b36" stroke-width="3"/><path d="M38 37q21-20 44 0l-4 33H42z" fill="#f6cf32"/><g fill="#fff7a4" stroke="#7c4c22" stroke-width="3"><circle cx="48" cy="43" r="8"/><circle cx="70" cy="41" r="8"/><circle cx="60" cy="61" r="8"/></g><g fill="#5b341f"><circle cx="49" cy="44" r="3"/><circle cx="69" cy="42" r="3"/><circle cx="60" cy="62" r="3"/></g><path d="M52 75q9 7 18 0" stroke="#6f3128" stroke-width="4" fill="none"/><path d="M60 12V1h12v17" stroke="#e9b52f" stroke-width="7"/><path d="M72 79q17 7 9 23" stroke="#21945e" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M81 101q9-7 16 1" stroke="#31584d" stroke-width="4"/><circle cx="102" cy="105" r="12" fill="#39444d" stroke="#20272d" stroke-width="3"/><path d="m102 89 3 8 8-3-4 8 8 3-8 3 4 8-8-3-3 8-3-8-8 3 4-8-8-3 8-3-4-8 8 3z" fill="#596771"/></g>`,
+    ghosty: `<g filter="url(#shadow-ghosty)"><ellipse cx="60" cy="91" rx="38" ry="13" fill="#672e8c"/><path d="M31 55 10 35M89 55l21-20M31 65 7 69M89 65l24 4" stroke="#65bd56" stroke-width="8" stroke-linecap="round"/><path d="M37 60 20 85M83 60l17 25" stroke="#257bbc" stroke-width="9" stroke-linecap="round"/><path d="M30 54Q31 20 60 14q29 6 30 40L80 85H40z" fill="url(#g-ghosty)" stroke="#7b2544" stroke-width="3"/><ellipse cx="47" cy="42" rx="9" ry="11" fill="#ffbe37"/><ellipse cx="73" cy="42" rx="9" ry="11" fill="#ffbe37"/><circle cx="47" cy="43" r="4"/><circle cx="73" cy="43" r="4"/><path d="m43 52 17 11 17-11-5 14 5 13-17-10-17 10 5-13z" fill="#20232b"/><path d="m39 29 8 9 7-12m12 0 7 12 8-9" fill="#28272f"/><path d="M27 91h66" stroke="#9b65ca" stroke-width="4" stroke-linecap="round"/></g>`,
+    pommes: `<g filter="url(#shadow-pommes)"><path d="M30 39 22 5l11 12 3-16 10 16 7-17 7 18 10-16 3 17 14-12-7 34" fill="#d93435"/><path d="M28 35h64l-7 59H35z" fill="url(#g-pommes)" stroke="#bd7b10" stroke-width="3"/><path d="M32 57Q42 43 60 47q17-4 28 10l-6 31H38z" fill="#ffe246"/><path d="M31 60 11 71M89 60l20 11M44 93l-7 16M76 93l7 16" stroke="#2373b8" stroke-width="9" stroke-linecap="round"/><ellipse cx="47" cy="59" rx="8" ry="10" fill="#f1d8ff"/><ellipse cx="73" cy="59" rx="8" ry="10" fill="#f1d8ff"/><circle cx="47" cy="60" r="4" fill="#7d3186"/><circle cx="73" cy="60" r="4" fill="#7d3186"/><path d="M38 72q22 19 44 0l-4 22H42z" fill="#b82f32"/><path d="M46 77q14 10 28 0" stroke="#fff0c1" stroke-width="4" fill="none"/><path d="M30 108h60" stroke="#5d2f86" stroke-width="9" stroke-linecap="round"/></g>`,
+    vampb: `<g filter="url(#shadow-vampb)"><path d="M28 96 19 63 34 45 86 45l16 18-10 33-19-9-13 13-14-13z" fill="#17191d"/><path d="M24 64 5 48l8 30M96 64l19-16-8 30" fill="#cb2f36"/><path d="m59 7 9 9 14-5 4 14 14 4-6 13 11 10-12 9 4 14-14 2-8 13-13-8-12 8-8-13-14-2 4-14-12-9 11-10-6-13 14-4 4-14 14 5z" fill="url(#g-vampb)" stroke="#245b35" stroke-width="2"/><path d="M85 18 104 4l-2 21" fill="#a96bc7" stroke="#5d3483" stroke-width="2"/><path d="M91 12 99 20" stroke="#e33c4c" stroke-width="3"/><ellipse cx="45" cy="39" rx="9" ry="11" fill="#ffec55"/><ellipse cx="74" cy="39" rx="9" ry="11" fill="#ffec55"/><circle cx="45" cy="41" r="4"/><circle cx="74" cy="41" r="4"/><path d="M39 57q21 18 42 0-3 26-21 26T39 57" fill="#70338c"/><path d="m44 60 6 12 5-11m21-1-6 12-5-11" fill="#fff"/><path d="M37 82h46" stroke="#69452d" stroke-width="8"/><g fill="#b8d76c" stroke="#334b2e" stroke-width="2"><circle cx="43" cy="82" r="7"/><circle cx="60" cy="82" r="7"/><circle cx="77" cy="82" r="7"/></g><path d="M40 81h6m-3-3v6m14-3h6m-3-3v6m14-3h6m-3-3v6" stroke="#334b2e" stroke-width="2"/></g>`,
+    hypno: `<g filter="url(#shadow-hypno)"><path d="M34 38 18 10M48 33 44 3M72 33 79 4M87 39l17-25" stroke="#62b44c" stroke-width="7" stroke-linecap="round"/><g fill="#ffe13f" stroke="#b89218" stroke-width="2"><circle cx="18" cy="10" r="8"/><circle cx="44" cy="4" r="7"/><circle cx="79" cy="6" r="7"/><circle cx="104" cy="14" r="8"/></g><path d="M42 81 33 108M78 81l9 27" stroke="#244eaa" stroke-width="8" stroke-linecap="round"/><circle cx="31" cy="108" r="10" fill="#f5d735"/><circle cx="89" cy="108" r="10" fill="#f5d735"/><path d="M25 108q6-8 12 0-6 8-12 0m58 0q6-8 12 0-6 8-12 0" fill="none" stroke="#5c3590" stroke-width="3"/><path d="M30 64 12 78M90 64l18 14" stroke="#8c4a31" stroke-width="8" stroke-linecap="round"/><path d="M31 59h58l-5 31H36z" fill="#f0b52d"/><path d="M60 59h29l-5 31H60z" fill="#5bc0da"/><ellipse cx="60" cy="50" rx="34" ry="30" fill="url(#g-hypno)" stroke="#163e7e" stroke-width="2"/><ellipse cx="47" cy="47" rx="8" ry="10" fill="#e6f4a1"/><ellipse cx="73" cy="47" rx="8" ry="10" fill="#e6f4a1"/><circle cx="47" cy="49" r="4" fill="#202530"/><circle cx="73" cy="49" r="4" fill="#202530"/><path d="M43 64q17 13 34 0" stroke="#673a91" stroke-width="8" fill="none" stroke-linecap="round"/></g>`
   };
   return commonStart + bodies[character.id] + `<path d="M32 25Q48 8 68 17" stroke="url(#shine-${character.id})" stroke-width="7" fill="none" stroke-linecap="round"/>` + commonEnd;
 }
@@ -149,14 +158,36 @@ function showMessage(text) {
   showMessage.timer = setTimeout(() => message.classList.remove('show'), 1200);
 }
 
+function addBattleLog(text, tone = '') {
+  const log = $('#battle-log');
+  const item = document.createElement('li');
+  item.className = tone;
+  item.textContent = text;
+  log.prepend(item);
+  while (log.children.length > 6) log.lastElementChild.remove();
+}
+
+function renderEffects() {
+  const effects = [];
+  if (state.burnTurns > 0) effects.push(`<span class="effect-chip danger">🔥 Feuer: ${state.burnTurns}</span>`);
+  if (state.enemyWeakTurns > 0) effects.push(`<span class="effect-chip good">↓ Gegner schwach: ${state.enemyWeakTurns}</span>`);
+  if (state.enemyStunned > 0) effects.push(`<span class="effect-chip good">✦ Gegner gestoppt: ${state.enemyStunned}</span>`);
+  if (state.dodge) effects.push('<span class="effect-chip good">↗ In Sicherheit</span>');
+  if (state.exposedHits > 0) effects.push(`<span class="effect-chip good">◎ Schwachstelle: ${state.exposedHits}</span>`);
+  if (state.zombieTurns > 0) effects.push(`<span class="effect-chip good">☠ Zombie-Helfer: ${state.zombieTurns}</span>`);
+  if (state.enemyCharged) effects.push('<span class="effect-chip danger">! Schwerer Angriff</span>');
+  $('#battle-effects').innerHTML = effects.join('');
+}
+
 function updateBattleUi() {
   $('#player-health-text').textContent = Math.max(0, state.playerHealth);
   $('#enemy-health-text').textContent = Math.max(0, state.enemyHealth);
   $('#player-health-bar').style.width = `${Math.max(0, state.playerHealth)}%`;
-  $('#enemy-health-bar').style.width = `${Math.max(0, state.enemyHealth)}%`;
+  $('#enemy-health-bar').style.width = `${Math.max(0, state.enemyHealth / state.enemyMaxHealth * 100)}%`;
   attackButton.disabled = state.busy;
   superButton.disabled = state.busy || state.cooldownLeft > 0;
   $('#cooldown-text').textContent = state.cooldownLeft > 0 ? `${state.cooldownLeft}s` : '';
+  renderEffects();
 }
 
 function animateHit(selector) {
@@ -173,23 +204,79 @@ function damageEnemy(amount, message) {
   updateBattleUi();
 }
 
+function hitEnemy(baseDamage, attackName) {
+  let damage = baseDamage;
+  let suffix = '';
+  if (state.exposedHits > 0) {
+    damage += 8;
+    state.exposedHits -= 1;
+    suffix = ' + Schwachstelle';
+  }
+  damageEnemy(damage, `${attackName}: −${damage}`);
+  addBattleLog(`${attackName}${suffix}: ${damage} Schaden.`, 'player');
+  return damage;
+}
+
+function zombieAssist() {
+  if (state.zombieTurns <= 0 || state.enemyHealth <= 0) return;
+  state.zombieTurns -= 1;
+  damageEnemy(8, 'Zombie-Helfer: −8');
+  addBattleLog('Der gerufene Zombie greift zusätzlich an: 8 Schaden.', 'effect');
+}
+
 function enemyTurn() {
   if (state.enemyHealth <= 0) return finishBattle(true);
-  if (state.enemyStunned) {
-    state.enemyStunned = false;
-    state.busy = false;
-    showMessage('Das Monster ist hypnotisiert!');
-    updateBattleUi();
-    return;
-  }
 
   setTimeout(() => {
-    const rawDamage = 8 + Math.floor(Math.random() * 7);
-    const damage = state.shield ? 0 : rawDamage;
-    state.shield = false;
+    if (state.burnTurns > 0) {
+      state.burnTurns -= 1;
+      damageEnemy(state.burnDamage, `Feuer: −${state.burnDamage}`);
+      addBattleLog(`Das Feuer brennt weiter: ${state.burnDamage} Schaden.`, 'effect');
+      if (state.enemyHealth <= 0) return finishBattle(true);
+    }
+
+    if (state.enemyStunned > 0) {
+      state.enemyStunned -= 1;
+      state.busy = false;
+      showMessage('Der Gegner setzt aus!');
+      addBattleLog('Der Gegner kann sich nicht bewegen und setzt aus.', 'effect');
+      updateBattleUi();
+      return;
+    }
+
+    if (state.dodge) {
+      state.dodge = false;
+      state.busy = false;
+      showMessage('Sicher ausgewichen!');
+      addBattleLog('Die Figur ist in Sicherheit. Der Angriff geht daneben.', 'effect');
+      updateBattleUi();
+      return;
+    }
+
+    if (!state.enemyCharged && state.turn > 1 && Math.random() < 0.22) {
+      state.enemyCharged = true;
+      state.busy = false;
+      showMessage('Achtung: Schattensturm!');
+      addBattleLog('Der Gegner lädt einen schweren Schattensturm auf.', 'enemy');
+      updateBattleUi();
+      return;
+    }
+
+    const attacks = [
+      { name: 'Schattenhieb', damage: 9 + Math.floor(Math.random() * 6) },
+      { name: 'Dunkelwelle', damage: 11 + Math.floor(Math.random() * 6) },
+      { name: 'Krallenstoß', damage: 8 + Math.floor(Math.random() * 8) }
+    ];
+    const attack = state.enemyCharged
+      ? { name: 'Schattensturm', damage: 21 + Math.floor(Math.random() * 6) }
+      : attacks[Math.floor(Math.random() * attacks.length)];
+    state.enemyCharged = false;
+    const damage = state.enemyWeakTurns > 0 ? Math.ceil(attack.damage / 2) : attack.damage;
+    if (state.enemyWeakTurns > 0) state.enemyWeakTurns -= 1;
     state.playerHealth = Math.max(0, state.playerHealth - damage);
     animateHit('#player-avatar');
-    showMessage(damage ? `Schattenhieb: −${damage}` : 'Sicher teleportiert!');
+    showMessage(`${attack.name}: −${damage}`);
+    addBattleLog(`${attack.name}: ${damage} Schaden.`, 'enemy');
     state.busy = false;
     updateBattleUi();
     if (state.playerHealth <= 0) finishBattle(false);
@@ -199,9 +286,42 @@ function enemyTurn() {
 function normalAttack() {
   if (state.busy) return;
   state.busy = true;
+  state.turn += 1;
   const character = selectedCharacter();
-  const damage = character.damage + Math.floor(Math.random() * 5);
-  damageEnemy(damage, `${character.attack}: −${damage}`);
+  const roll = Math.floor(Math.random() * 5);
+
+  if (character.id === 'michael') {
+    hitEnemy(character.damage + roll, character.attack);
+    const healed = Math.min(5, 100 - state.playerHealth);
+    state.playerHealth += healed;
+    if (healed) addBattleLog(`Vampirbiss gibt ${healed} Leben zurück.`, 'effect');
+  } else if (character.id === 'boxi') {
+    hitEnemy(14 + roll, `${character.attack} (2 Treffer)`);
+  } else if (character.id === 'angst') {
+    hitEnemy(13 + roll, character.attack);
+    state.enemyWeakTurns = Math.max(state.enemyWeakTurns, 2);
+    addBattleLog('Der Angstschrei halbiert die nächsten zwei Gegenangriffe.', 'effect');
+  } else if (character.id === 'teufel') {
+    hitEnemy(13 + roll, character.attack);
+    state.burnTurns = Math.max(state.burnTurns, 3);
+    state.burnDamage = Math.max(state.burnDamage, 5);
+    addBattleLog('Feuerspucke setzt den Gegner für drei Runden in Brand.', 'effect');
+  } else if (character.id === 'abriss') {
+    hitEnemy(18 + roll, character.attack);
+  } else if (character.id === 'ghosty') {
+    hitEnemy(11 + roll, character.attack);
+    state.burnTurns = Math.max(state.burnTurns, 3);
+    state.burnDamage = Math.max(state.burnDamage, 4);
+    addBattleLog('Die Fackel brennt drei Runden weiter.', 'effect');
+  } else if (character.id === 'pommes') {
+    hitEnemy(20 + roll, character.attack);
+  } else if (character.id === 'vampb') {
+    hitEnemy(18 + roll, `${character.attack} (3 Schwarmtreffer)`);
+  } else {
+    hitEnemy(character.damage + roll, character.attack);
+  }
+
+  zombieAssist();
   updateBattleUi();
   enemyTurn();
 }
@@ -224,19 +344,48 @@ function startCooldown(seconds) {
 function superAttack() {
   if (state.busy || state.cooldownLeft > 0) return;
   state.busy = true;
+  state.turn += 1;
   const character = selectedCharacter();
-  let damage = 26;
 
-  if (character.id === 'angst') { damage = 12; state.shield = true; }
-  if (character.id === 'abriss') damage = 40;
-  if (character.id === 'pommes') damage = 42;
-  if (character.id === 'vampb') { damage = 30; state.playerHealth = Math.min(100, state.playerHealth + 15); }
-  if (character.id === 'michael') { damage = 28; state.playerHealth = Math.min(100, state.playerHealth + 8); }
-  if (character.id === 'hypno') { damage = 18; state.enemyStunned = true; }
-  if (character.id === 'teufel') damage = 34;
-  if (character.id === 'ghosty') damage = 25;
+  if (character.id === 'michael') {
+    hitEnemy(28, character.super);
+    state.dodge = true;
+    addBattleLog('Michael fliegt hoch: Der nächste Gegenangriff verfehlt ihn.', 'effect');
+  } else if (character.id === 'boxi') {
+    hitEnemy(32, `${character.super} (4 Blatttreffer)`);
+    state.enemyWeakTurns = Math.max(state.enemyWeakTurns, 2);
+    addBattleLog('Der Blätterregen schwächt den Gegner für zwei Runden.', 'effect');
+  } else if (character.id === 'angst') {
+    hitEnemy(12, character.super);
+    state.dodge = true;
+    addBattleLog('Mr. Angst Hase teleportiert sich vor dem Gegenangriff weg.', 'effect');
+  } else if (character.id === 'teufel') {
+    hitEnemy(34, character.super);
+    state.burnTurns = Math.max(state.burnTurns, 2);
+    state.burnDamage = Math.max(state.burnDamage, 7);
+    addBattleLog('Der Teufelsball hinterlässt besonders starkes Feuer.', 'effect');
+  } else if (character.id === 'abriss') {
+    hitEnemy(40, character.super);
+    state.enemyStunned = Math.max(state.enemyStunned, 1);
+    addBattleLog('Der Abriss-Salto wirft den Gegner um: Er setzt einmal aus.', 'effect');
+  } else if (character.id === 'ghosty') {
+    hitEnemy(18, character.super);
+    state.exposedHits = 2;
+    addBattleLog('Ghosty findet die Spur: Die nächsten zwei Treffer treffen eine Schwachstelle.', 'effect');
+  } else if (character.id === 'pommes') {
+    hitEnemy(42, `${character.super} (6 × 7)`);
+    state.enemyStunned = Math.max(state.enemyStunned, 1);
+    addBattleLog('Sechs Explosiv-Pommes verwirren den Gegner.', 'effect');
+  } else if (character.id === 'vampb') {
+    hitEnemy(24, character.super);
+    state.zombieTurns = 3;
+    addBattleLog('Ein starker Zombie hilft bei den nächsten drei Angriffen.', 'effect');
+  } else if (character.id === 'hypno') {
+    hitEnemy(18, character.super);
+    state.enemyStunned = 2;
+    addBattleLog('Hypnose kontrolliert den Gegner zehn Sekunden lang: zwei Züge fallen aus.', 'effect');
+  }
 
-  damageEnemy(damage, `${character.super}: −${damage}`);
   startCooldown(character.cooldown);
   enemyTurn();
 }
@@ -244,10 +393,18 @@ function superAttack() {
 function startBattle() {
   clearInterval(state.cooldownTimer);
   state.playerHealth = 100;
-  state.enemyHealth = 100;
+  state.enemyMaxHealth = selectedCharacter().rarity === 'Legendär' ? 125 : selectedCharacter().rarity === 'Episch' ? 115 : 105;
+  state.enemyHealth = state.enemyMaxHealth;
   state.busy = false;
-  state.shield = false;
-  state.enemyStunned = false;
+  state.dodge = false;
+  state.enemyStunned = 0;
+  state.burnTurns = 0;
+  state.burnDamage = 0;
+  state.enemyWeakTurns = 0;
+  state.exposedHits = 0;
+  state.zombieTurns = 0;
+  state.enemyCharged = false;
+  state.turn = 0;
   state.cooldownLeft = 0;
   const character = selectedCharacter();
   $('#player-name').textContent = character.name;
@@ -257,8 +414,10 @@ function startBattle() {
   selectScreen.hidden = true;
   battleScreen.hidden = false;
   resultDialog.hidden = true;
+  $('#battle-log').innerHTML = '';
   updateBattleUi();
   showMessage('Kampf!');
+  addBattleLog(`${character.name} betritt den dunklen Flur.`, 'player');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 

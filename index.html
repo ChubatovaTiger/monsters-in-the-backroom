@@ -64,6 +64,8 @@
           </div>
         </section>
 
+        <div id="battle-effects" class="battle-effects" aria-label="Aktive Effekte"></div>
+
         <div class="actions">
           <button id="attack-button" class="action attack" type="button">
             <span>ANGRIFF</span>
@@ -75,6 +77,11 @@
             <small id="cooldown-text"></small>
           </button>
         </div>
+
+        <section class="battle-log-panel" aria-label="Kampfverlauf">
+          <p class="kicker">Kampfverlauf</p>
+          <ol id="battle-log" class="battle-log" aria-live="polite"></ol>
+        </section>
       </section>
 
       <section id="result-dialog" class="result-dialog" hidden aria-live="assertive">
