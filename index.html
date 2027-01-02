@@ -1,46 +1,98 @@
 <!doctype html>
-<html lang="ru">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#17150f" />
+    <meta name="theme-color" content="#111318" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Monsters" />
-    <title>Monsters in the backroom</title>
+    <title>Monsters in the Backroom</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <main>
-      <header>
-        <p>MONSTERS IN THE</p>
-        <h1>BACKROOM</h1>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">MONSTERS IN THE</p>
+          <h1>BACKROOM</h1>
+        </div>
+        <div class="wins" aria-label="Gewonnene Kämpfe">
+          <span>Siege</span>
+          <b id="wins">0</b>
+        </div>
       </header>
 
-      <section class="scoreboard" aria-label="Результаты">
-        <span>Счёт <b id="score">0</b></span>
-        <span>Рекорд <b id="best">0</b></span>
-        <span>Время <b id="time">10</b></span>
+      <section id="select-screen" class="screen">
+        <div class="intro">
+          <p class="kicker">Kämpfer-Auswahl</p>
+          <h2>Wähle deine Figur</h2>
+          <p>Jede Figur hat einen eigenen Angriff und eine Superattacke.</p>
+        </div>
+
+        <div id="roster" class="roster" aria-label="Figuren"></div>
+
+        <section id="character-detail" class="character-detail" aria-live="polite"></section>
+        <button id="start-battle" class="primary" type="button">Kampf starten</button>
       </section>
 
-      <section id="arena" class="arena" aria-label="Игровое поле">
-        <button id="target" class="target" type="button" aria-label="Поймать монстра">●</button>
-        <div id="message" class="message">
-          <p>Поймай как можно больше монстров за 10 секунд.</p>
-          <button id="start" type="button">Начать</button>
+      <section id="battle-screen" class="screen" hidden>
+        <div class="battle-head">
+          <button id="back-to-roster" class="icon-button" type="button" aria-label="Zurück zur Auswahl">←</button>
+          <div>
+            <p class="kicker">Raum <span id="room-number">01</span></p>
+            <h2>Der dunkle Flur</h2>
+          </div>
+        </div>
+
+        <section class="arena" aria-label="Kampfarena">
+          <div class="backroom-light"></div>
+          <div class="fighter enemy-side">
+            <div class="health-label"><span>Schattenmonster</span><b id="enemy-health-text">100</b></div>
+            <div class="health"><i id="enemy-health-bar"></i></div>
+            <div id="enemy-avatar" class="enemy-avatar" aria-hidden="true"><span></span></div>
+          </div>
+
+          <div id="battle-message" class="battle-message">Bereit?</div>
+
+          <div class="fighter player-side">
+            <div id="player-avatar" class="player-avatar" aria-hidden="true"></div>
+            <div class="health-label"><span id="player-name"></span><b id="player-health-text">100</b></div>
+            <div class="health player-health"><i id="player-health-bar"></i></div>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button id="attack-button" class="action attack" type="button">
+            <span>ANGRIFF</span>
+            <b id="attack-name"></b>
+          </button>
+          <button id="super-button" class="action super" type="button">
+            <span>SUPER</span>
+            <b id="super-name"></b>
+            <small id="cooldown-text"></small>
+          </button>
         </div>
       </section>
 
-      <section class="save-panel" aria-label="Сохранение прогресса">
-        <button id="export-save" type="button">Сохранить в файл</button>
-        <button id="import-save" type="button">Загрузить сохранение</button>
+      <section id="result-dialog" class="result-dialog" hidden aria-live="assertive">
+        <div>
+          <p id="result-kicker" class="kicker"></p>
+          <h2 id="result-title"></h2>
+          <p id="result-copy"></p>
+          <button id="play-again" class="primary" type="button">Noch einmal</button>
+          <button id="change-character" class="secondary" type="button">Andere Figur</button>
+        </div>
+      </section>
+
+      <section class="save-panel" aria-label="Spielstand">
+        <button id="export-save" type="button">Spielstand sichern</button>
+        <button id="import-save" type="button">Spielstand laden</button>
         <input id="save-file" type="file" accept="application/json,.json" hidden />
         <p id="save-status" aria-live="polite"></p>
       </section>
-
-      <p class="hint">На iPhone: Safari → Поделиться → На экран «Домой»</p>
     </main>
     <script src="app.js"></script>
   </body>

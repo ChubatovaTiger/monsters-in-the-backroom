@@ -1,7 +1,7 @@
 {
   "name": "Monsters in the backroom",
   "short_name": "Monsters",
-  "description": "Простой тест PWA-игры",
+  "description": "Ein kleines Kampfspiel mit neun Monstern",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
